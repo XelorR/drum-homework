@@ -49,3 +49,19 @@ A quiet high click marks the beats (slightly louder on the first beat of each ro
 Programs are stored in the app's `programs.json`. On first launch, 5 sample exercises are added.
 
 To delete exercises, long-press one, tap others to add them, then press Delete. ✕ Cancel or Back clears the selection.
+
+## Import and export
+
+Long-press an exercise, pick more (or press All), then Export: share the TOML file or save it. To import, use ⋮ → Import; a preview shows what is new before anything is saved. Exercises with the same strokes are not duplicated.
+
+```toml
+version = 1
+
+[[program]]
+name = "Ta Ta Ta-Ka"   # optional
+bpm = 75               # optional, 60 by default
+pattern = """
+R R RR RR
+L L LL LL
+"""
+```
