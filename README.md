@@ -15,6 +15,16 @@ The first run downloads around 1 GB (SDK + Gradle dependencies). The SDK goes to
 If the system has no suitable JDK package, a portable one is downloaded to `.tools/`.
 The APK is debug-signed. Install it on the phone and allow "install unknown apps".
 
+### Windows
+
+```bat
+build.cmd
+build.cmd --install
+```
+
+No admin rights needed. The JDK and Gradle go to `.tools\`, the Android SDK to `%LOCALAPPDATA%\Android\Sdk` (or `%ANDROID_HOME%`).
+Keep the project in a path with English letters only. Some phones need the maker's USB driver for `--install`, and installing a driver does need admin rights; you can copy the APK to the phone instead.
+
 ## Notation
 
 One line = one row of the notebook grid. Spaces separate beats (cells). Any row length works; 4 is typical.
