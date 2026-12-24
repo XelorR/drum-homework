@@ -43,7 +43,9 @@ A quiet high click marks the beats (slightly louder on the first beat of each ro
 - ▶ / ■ start and stop. ⏮ jumps to the start. ▲/▼ row move to the previous or next row (works while playing, applied on the next beat).
 - Tap any cell to start from it, or to jump to it while playing.
 - Tempo: −5/−1/+1/+5 and slider. The tempo is saved with the exercise when you leave the player.
-- Loop, Count-in (one row of clicks), Groups, Click: off / beats / beats + &.
+- Loop, Count-in (two clicks), Groups, Click: off / beats / beats + &.
 - The screen stays on while playing.
 
-Programs are stored in the app's `programs.json`. On first launch, 4 samples from the notebook photos are added.
+Programs are stored in the app's `programs.json`. On first launch, 5 sample exercises are added.
+
+To delete exercises, long-press one, tap others to add them, then press Delete. ✕ Cancel or Back clears the selection.

@@ -20,6 +20,7 @@ class MetronomeEngine {
         const val SR = 48000
         private const val CHUNK = 480
         private const val FADE = 96
+        private const val COUNT_IN_BEATS = 2 // the fewest that still give the tempo
     }
 
     /** cell = -1 while counting in; countBeat = 1..n during count-in. */
@@ -109,7 +110,7 @@ class MetronomeEngine {
         var frame = 0L
         var nextBeat = (SR * 0.05).toLong()
         var idx = start
-        var countLeft = if (countIn) cells[start].rowLen.coerceAtLeast(1) else 0
+        var countLeft = if (countIn) COUNT_IN_BEATS else 0
         var countBeat = 0
         var ending = false
         var endFrame = Long.MAX_VALUE

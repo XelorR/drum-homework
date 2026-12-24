@@ -34,6 +34,7 @@ fun App(store: ProgramStore, engine: MetronomeEngine, modifier: Modifier = Modif
             onPlay = { screen = Screen.Player(it.id, true) },
             onNew = { screen = Screen.Editor(null) },
             onQuick = { screen = Screen.Player(null, true) },
+            onDelete = { ids -> programs.removeAll { it.id in ids }; persist() },
             modifier = modifier,
         )
 

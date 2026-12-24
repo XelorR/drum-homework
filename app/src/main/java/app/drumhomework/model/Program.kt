@@ -32,12 +32,29 @@ data class Program(
 class ProgramStore(context: Context) {
     private val file = File(context.filesDir, "programs.json")
 
+    private val prefs = context.getSharedPreferences("store", Context.MODE_PRIVATE)
+
     fun load(): List<Program> {
         if (!file.exists()) {
             val s = Samples.all()
             save(s)
+            markSeeded()
             return s
         }
+        val list = read() ?: return emptyList()
+        // samples added by an app update: add them once, so a deleted one does not come back
+        val seen = prefs.getInt("samples", 1)
+        if (seen >= Samples.VERSION) return list
+        val texts = list.map { it.text }.toSet()
+        val result = list + Samples.addedAfter(seen).filter { it.text !in texts }
+        save(result)
+        markSeeded()
+        return result
+    }
+
+    private fun markSeeded() = prefs.edit().putInt("samples", Samples.VERSION).apply()
+
+    private fun read(): List<Program>? {
         return try {
             val arr = JSONArray(file.readText())
             (0 until arr.length()).map { i ->
@@ -51,7 +68,7 @@ class ProgramStore(context: Context) {
                 )
             }
         } catch (e: Exception) {
-            emptyList()
+            null
         }
     }
 
@@ -72,6 +89,16 @@ class ProgramStore(context: Context) {
 
 /** Seeded on first launch from the notebook photos. */
 object Samples {
+    /** Raise when adding a sample, and list it in [addedAfter]. */
+    const val VERSION = 2
+
+    fun addedAfter(version: Int): List<Program> = if (version < 2) listOf(eightRows()) else emptyList()
+
+    private fun eightRows() = Program(
+        name = "Sample · Ta Ta Ta-Ka Ta-Ka (8 rows)", bpm = 75,
+        text = "R R RR RR\nL L LL LL\nR L RL RL\nR L RL RL\nR R RR RR\nF F FF FF\nL L LL LL\nF F FF FF",
+    )
+
     fun all(): List<Program> {
         val t = System.currentTimeMillis()
         return listOf(
@@ -83,6 +110,7 @@ object Samples {
                 text = "RR RR RR RR\nFF FF FF FF\nLL LL LL LL\nFF FF FF FF"),
             Program(name = "Sample · Ta Ta Ta-Ka Ta-Ka (2 bars)", bpm = 75, updatedAt = t - 1,
                 text = "R R RR RR R R RR RR\nL L LL LL F F FF FF\nR L RL RL L L LL LL\nR L RL RL F F FF FF"),
+            eightRows(),
         )
     }
 }
