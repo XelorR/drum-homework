@@ -2,14 +2,17 @@
 
 Android app for practicing drum homework: enter the exercise from the notebook, save it, play it with a metronome.
 
-## Build (Arch Linux / CachyOS)
+## Build
+
+Arch / CachyOS, Ubuntu, Debian, Fedora, openSUSE (all x86_64) and macOS.
 
 ```bash
-./build.sh            # installs JDK 17, Gradle and Android SDK if needed, builds dist/drum-homework.apk
+./build.sh            # gets a JDK (17-21), Gradle and Android SDK if needed, builds dist/drum-homework.apk
 ./build.sh --install  # same + adb install to a USB-connected phone (USB debugging on)
 ```
 
-The first run downloads around 1 GB (SDK + Gradle dependencies). The SDK goes to `~/Android/Sdk` (or `$ANDROID_HOME`).
+The first run downloads around 1 GB (SDK + Gradle dependencies). The SDK goes to `~/Android/Sdk` on Linux, `~/Library/Android/sdk` on macOS (or `$ANDROID_HOME`).
+If the system has no suitable JDK package, a portable one is downloaded to `.tools/`.
 The APK is debug-signed. Install it on the phone and allow "install unknown apps".
 
 ## Notation
