@@ -30,9 +30,12 @@ class MetronomeEngine {
     private val stroke = Sounds.thock(SR)
     private val tickHi = Sounds.tick(SR, 2200.0, 0.03)
     private val tickLo = Sounds.tick(SR, 1500.0, 0.025)
+    // the click under the strokes: higher and shorter than the stroke, so it is not heard as one more hit
+    private val click = Sounds.tick(SR, 3200.0, 0.015)
 
     @Volatile var bpm: Int = 60
     @Volatile var pulse: PulseMode = PulseMode.BEATS
+    @Volatile var grouped: Boolean = false
     @Volatile var loop: Boolean = true
     @Volatile var countIn: Boolean = true
 
@@ -116,12 +119,14 @@ class MetronomeEngine {
                 val chunkEnd = frame + CHUNK
                 while (!ending && nextBeat < chunkEnd) {
                     val beatLen = (SR * 60.0 / bpm.coerceIn(20, 300)).toLong()
+                    val grp = grouped
+                    val beatAt = nextBeat + Timing.beatOffset(beatLen, grp)
                     if (countLeft > 0) {
                         countBeat++
                         val first = countBeat == 1
-                        voices += Voice(if (first) tickHi else tickLo, nextBeat, if (first) 0.7f else 0.5f,
+                        voices += Voice(if (first) tickHi else tickLo, beatAt, if (first) 0.7f else 0.5f,
                             (if (first) tickHi else tickLo).size)
-                        mark(Marker(nextBeat, -1, countBeat))
+                        mark(Marker(beatAt, -1, countBeat))
                         countLeft--
                     } else {
                         val s = seekReq.getAndSet(-1)
@@ -130,17 +135,19 @@ class MetronomeEngine {
                         mark(Marker(nextBeat, idx, 0))
                         if (pulse != PulseMode.OFF) {
                             val hi = c.rowStart
-                            voices += Voice(if (hi) tickHi else tickLo, nextBeat,
-                                if (hi) 0.45f else 0.3f, (if (hi) tickHi else tickLo).size)
+                            voices += Voice(click, beatAt, if (hi) 0.25f else 0.16f, click.size)
                             if (pulse == PulseMode.EIGHTHS) {
-                                voices += Voice(tickLo, nextBeat + beatLen / 2, 0.15f, tickLo.size)
+                                voices += Voice(click, beatAt + beatLen / 2, 0.08f, click.size)
                             }
                         }
                         val n = c.strokes.length
                         if (n > 0) {
-                            val step = beatLen / n
+                            val step = Timing.step(n, beatLen, grp)
                             val maxLen = min(stroke.size, (step * 0.85).toInt())
-                            for (k in 0 until n) voices += Voice(stroke, nextBeat + k * step, 0.95f, maxLen)
+                            // accent on the first stroke tells where the beat starts
+                            Timing.offsets(n, beatLen, grp).forEachIndexed { k, off ->
+                                voices += Voice(stroke, nextBeat + off, if (k == 0) 0.85f else 0.4f, maxLen)
+                            }
                         }
                         idx++
                         if (idx >= cells.size) {

@@ -31,15 +31,19 @@ R . L .
 R L R L
 ```
 
-All strokes use the same "thock" sound. Only the number of strokes per beat matters.
-An optional quiet click marks the beats (accent on the first beat of each row) and optionally the "&".
+All strokes use the same "thock" sound. Strokes split the beat evenly, and the first stroke of each beat is louder.
+Each cell shows what to say aloud: та, та-ка, та-ки-та, та-ка-ди-ми.
+
+A quiet high click marks the beats (slightly louder on the first beat of each row) and optionally the "&".
+
+**Groups** (off by default): plays the strokes of a cell close together in the middle of its beat. It helps to hear the count, but the rhythm is then not exact.
 
 ## Player
 
 - ▶ / ■ start and stop. ⏮ jumps to the start. ▲/▼ row move to the previous or next row (works while playing, applied on the next beat).
 - Tap any cell to start from it, or to jump to it while playing.
 - Tempo: −5/−1/+1/+5 and slider. The tempo is saved with the exercise when you leave the player.
-- Loop, Count-in (one row of clicks), Click: off / beats / beats + &.
+- Loop, Count-in (one row of clicks), Groups, Click: off / beats / beats + &.
 - The screen stays on while playing.
 
 Programs are stored in the app's `programs.json`. On first launch, 4 samples from the notebook photos are added.

@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -69,6 +70,15 @@ fun PatternGrid(
     }
 }
 
+/** What to say aloud for a beat with n strokes. */
+private fun syllables(n: Int): String? = when (n) {
+    1 -> "та"
+    2 -> "та-ка"
+    3 -> "та-ки-та"
+    4 -> "та-ка-ди-ми"
+    else -> null
+}
+
 @Composable
 private fun Cell(strokes: String, active: Boolean, barStart: Boolean, modifier: Modifier) {
     val shape = RoundedCornerShape(8.dp)
@@ -89,8 +99,13 @@ private fun Cell(strokes: String, active: Boolean, barStart: Boolean, modifier: 
                     withStyle(SpanStyle(color = col, fontWeight = FontWeight.Bold)) { append(ch) }
                 }
             }
-            Text(text, fontSize = when (strokes.length) { 1 -> 24.sp; 2 -> 20.sp; 3 -> 16.sp; else -> 13.sp },
-                maxLines = 1)
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(text, fontSize = when (strokes.length) { 1 -> 22.sp; 2 -> 20.sp; 3 -> 16.sp; else -> 13.sp },
+                    maxLines = 1)
+                syllables(strokes.length)?.let {
+                    Text(it, fontSize = 10.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
         }
     }
 }

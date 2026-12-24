@@ -4,6 +4,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -46,7 +48,7 @@ import kotlinx.coroutines.delay
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun PlayerScreen(
     program: Program,
@@ -70,13 +72,14 @@ fun PlayerScreen(
     var loop by remember { mutableStateOf(true) }
     var countIn by remember { mutableStateOf(!isQuick) }
     var pulse by remember { mutableStateOf(PulseMode.BEATS) }
+    var grouped by remember { mutableStateOf(false) }
 
     SideEffect {
-        engine.bpm = bpm; engine.loop = loop; engine.countIn = countIn; engine.pulse = pulse
+        engine.bpm = bpm; engine.loop = loop; engine.countIn = countIn; engine.pulse = pulse; engine.grouped = grouped
     }
 
     fun play() {
-        engine.bpm = bpm; engine.loop = loop; engine.countIn = countIn; engine.pulse = pulse
+        engine.bpm = bpm; engine.loop = loop; engine.countIn = countIn; engine.pulse = pulse; engine.grouped = grouped
         marker = null
         engine.start(cells, selected)
         playing = true
@@ -170,9 +173,10 @@ fun PlayerScreen(
                         contentPadding = PaddingValues(horizontal = 8.dp)) { Text("+5") }
                 }
                 Slider(value = bpm.toFloat(), onValueChange = { bpm = it.roundToInt() }, valueRange = 30f..240f)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(selected = loop, onClick = { loop = !loop }, label = { Text("Loop") })
                     FilterChip(selected = countIn, onClick = { countIn = !countIn }, label = { Text("Count-in") })
+                    FilterChip(selected = grouped, onClick = { grouped = !grouped }, label = { Text("Groups") })
                     FilterChip(
                         selected = pulse != PulseMode.OFF,
                         onClick = { pulse = PulseMode.entries[(pulse.ordinal + 1) % PulseMode.entries.size] },

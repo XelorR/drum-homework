@@ -9,9 +9,9 @@ import kotlin.random.Random
 
 /** Synthesized sounds: no sample files. */
 object Sounds {
-    /** Short, low, woody "thock" used for every stroke. ~90 ms, but truncated when strokes are dense. */
+    /** Short, low, woody "thock" used for every stroke. ~50 ms, truncated further when strokes are dense. */
     fun thock(sr: Int): FloatArray {
-        val n = (sr * 0.09).toInt()
+        val n = (sr * 0.05).toInt()
         val out = FloatArray(n)
         val rnd = Random(7)
         var ph = 0.0
@@ -20,8 +20,8 @@ object Sounds {
             val t = i.toDouble() / sr
             val f = 170.0 + 380.0 * exp(-t * 70.0)          // pitch drop -> "thock"
             ph += 2 * PI * f / sr
-            val body = sin(ph) * exp(-t * 38.0)
-            val partial = 0.3 * sin(ph * 2.71) * exp(-t * 90.0) // woodblock-ish overtone
+            val body = sin(ph) * exp(-t * 75.0)
+            val partial = 0.3 * sin(ph * 2.71) * exp(-t * 140.0) // woodblock-ish overtone
             val noise = rnd.nextDouble() * 2 - 1
             lp += (noise - lp) * 0.35
             val click = lp * exp(-t * 600.0)                 // stick contact
